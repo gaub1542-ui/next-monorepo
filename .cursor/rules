@@ -1,0 +1,36 @@
+# Project Rules
+
+## Stack
+- Next.js 15 App Router
+- TypeScript strict mode
+- Prisma ORM
+- PostgreSQL
+- Tailwind CSS
+- shadcn/ui
+
+## Architecture
+- apps/admin = CMS dashboard
+- apps/web = frontend website
+- packages/db = Prisma schema
+- packages/ui = shared UI components
+- packages/types = shared TypeScript types
+
+## Coding Rules
+- Use Server Components by default
+- Use Prisma only from @repo/db
+- Never use `any` type
+- Validate all input with Zod
+- Use Server Actions for mutations
+- Use next/image for all images
+- API responses format: { success, data, message?, error? }
+
+## Database Rules
+- Always use relations between models
+- Use enums for status fields
+- Every model must have createdAt and updatedAt
+- Use soft delete where appropriate
+
+## Do NOT
+- Do not use Pages Router (use App Router only)
+- Do not create duplicate type definitions
+- Do not fetch data in Client Components unnecessarily

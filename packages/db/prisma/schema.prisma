@@ -1,0 +1,135 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  AUTHOR
+  USER
+}
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  avatar    String?
+  role      Role     @default(USER)
+
+  posts     Post[]
+  sessions  Session[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id           String     @id @default(cuid())
+  title        String
+  slug         String     @unique
+  excerpt      String?
+  content      Json                        // Stores rich text as JSON
+  featuredImg  String?
+  status       PostStatus @default(DRAFT)
+  publishedAt  DateTime?
+
+  authorId     String
+  author       User       @relation(fields: [authorId], references: [id])
+
+  categories   Category[]
+  tags         Tag[]
+  seo          Seo?
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+
+  posts       Post[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Tag {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  slug      String  @unique
+
+  posts     Post[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────
+// PAGES (for static pages like About, Contact)
+// ─────────────────────────────────────────
+
+model Page {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  blocks    Json     // Page builder stores blocks as JSON
+  status    PostStatus @default(DRAFT)
+
+  seo       Seo?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  url       String
+  mimeType  String
+  size      Int      // File size in bytes
+
+  createdAt DateTime @default(now())
+}
+
+model Seo {
+  id          String  @id @default(cuid())
+  title       String?
+  description String?
+  keywords    String?
+  ogImage     String?
+
+  postId      String? @unique
+  post        Post?   @relation(fields: [postId], references: [id])
+
+  pageId      String? @unique
+  page        Page?   @relation(fields: [pageId], references: [id])
+}

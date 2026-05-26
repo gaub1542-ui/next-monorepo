@@ -1,0 +1,11 @@
+{
+    "name": "my-cms",
+    "private": true,
+    "scripts": {
+      "dev": "pnpm --parallel dev",
+      "build": "pnpm --parallel build"
+    },
+    "devDependencies": {
+      "typescript": "^5.0.0"
+    }
+  }
